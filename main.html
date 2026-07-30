@@ -36,54 +36,81 @@
 
 <script>
 //Your code goes here
-	const container = document.querySelector(".items");
-const items = document.querySelectorAll(".item");
-let draggedItem = null;
+	const container = document.querySelector(".container");
+    const cubes = document.querySelectorAll(".cube");
 
-items.forEach((item) => {
-  item.addEventListener("dragstart", (e) => {
-    draggedItem = item;
-    // Add a visual cue while dragging (optional)
-    setTimeout(() => item.classList.add("dragging"), 0);
-  });
+    let activeCube = null;
+    let offsetX = 0;
+    let offsetY = 0;
 
-  item.addEventListener("dragend", () => {
-    item.classList.remove("dragging");
-    draggedItem = null;
-  });
-});
+    // 1. Initial Setup: Position cubes in a grid formation dynamically
+    function setupGrid() {
+      const containerRect = container.getBoundingClientRect();
+      const cubeSize = 60;
+      const gap = 15;
+      const padding = 15;
+      const cols = Math.floor((containerRect.width - padding) / (cubeSize + gap));
 
-// 1. Allow dragging inside the container
-container.addEventListener("dragover", (e) => {
-  e.preventDefault(); // Marks container as a valid drop zone
-});
+      cubes.forEach((cube, index) => {
+        const col = index % cols;
+        const row = Math.floor(index / cols);
 
-// 2. Handle drop inside the container boundary
-container.addEventListener("drop", (e) => {
-  e.preventDefault();
+        const left = padding + col * (cubeSize + gap);
+        const top = padding + row * (cubeSize + gap);
 
-  if (!draggedItem) return;
+        cube.style.left = `${left}px`;
+        cube.style.top = `${top}px`;
+      });
+    }
 
-  // Determine where the user dropped the item relative to existing items
-  const targetItem = e.target.closest(".item");
+    // Initialize initial positions
+    setupGrid();
 
-  if (targetItem && targetItem !== draggedItem) {
-    // Insert the dragged item before the item it was dropped onto
-    container.insertBefore(draggedItem, targetItem);
-  } else if (!targetItem) {
-    container.appendChild(draggedItem);
-	  container.style.transition = "0.3s";
-  }
-});
+    // 2. Mouse Down: Select active cube and store click offsets
+    cubes.forEach((cube) => {
+      cube.addEventListener("mousedown", (e) => {
+        activeCube = cube;
+        activeCube.classList.add("dragging");
 
-// 3. Prevent drop outside container (boundary check)
-document.addEventListener("dragover", (e) => {
-  e.preventDefault();
-});
+        const cubeRect = activeCube.getBoundingClientRect();
 
-document.addEventListener("drop", (e) => {
-  e.preventDefault(); // Prevents default drop actions on the rest of the document
-});
+        // Distance from cursor to top-left corner of the cube
+        offsetX = e.clientX - cubeRect.left;
+        offsetY = e.clientY - cubeRect.top;
+      });
+    });
+
+    // 3. Mouse Move: Move active cube with boundary clamps
+    document.addEventListener("mousemove", (e) => {
+      if (!activeCube) return;
+
+      const containerRect = container.getBoundingClientRect();
+      const cubeRect = activeCube.getBoundingClientRect();
+
+      // Calculate new target X and Y relative to container
+      let newLeft = e.clientX - containerRect.left - offsetX;
+      let newTop = e.clientY - containerRect.top - offsetY;
+
+      // Max allowable positions inside container
+      const maxLeft = containerRect.width - cubeRect.width;
+      const maxTop = containerRect.height - cubeRect.height;
+
+      // BOUNDARY CONSTRAINTS: Clamp position inside [0, max]
+      newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+      newTop = Math.max(0, Math.min(newTop, maxTop));
+
+      // Update position dynamically
+      activeCube.style.left = `${newLeft}px`;
+      activeCube.style.top = `${newTop}px`;
+    });
+
+    // 4. Mouse Up: Drop cube at new position
+    document.addEventListener("mouseup", () => {
+      if (activeCube) {
+        activeCube.classList.remove("dragging");
+        activeCube = null;
+      }
+    });
 </script>
 
   </body>
