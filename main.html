@@ -42,18 +42,19 @@
 		item.addEventListener("dragstart", (e) => {
 			draggable = e.target;
 		});
+		
 		item.addEventListener("dragend", (e) => {
 			draggable = null;
 		});
 
-		document.addEventListener("dragover", (e) => {
+		item.addEventListener("dragover", (e) => {
 			e.preventDefault();
 		});
 
-		document.addEventListener("drop", (e) => {
+		item.addEventListener("drop", (e) => {
 			e.preventDefault();
 			if(draggable){
-				document.body.appendChild(draggable);
+				item.appendChild(draggable);
 			}
 		})
 	})
