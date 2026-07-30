@@ -36,28 +36,54 @@
 
 <script>
 //Your code goes here
-	const items = document.querySelectorAll(".items");
-	let draggable = null;
-	items.forEach((item) => {
-		item.addEventListener("dragstart", (e) => {
-			draggable = e.target;
-		});
-		
-		item.addEventListener("dragend", (e) => {
-			draggable = null;
-		});
+	const container = document.querySelector(".items");
+const items = document.querySelectorAll(".item");
+let draggedItem = null;
 
-		item.addEventListener("dragover", (e) => {
-			e.preventDefault();
-		});
+items.forEach((item) => {
+  item.addEventListener("dragstart", (e) => {
+    draggedItem = item;
+    // Add a visual cue while dragging (optional)
+    setTimeout(() => item.classList.add("dragging"), 0);
+  });
 
-		item.addEventListener("drop", (e) => {
-			e.preventDefault();
-			if(draggable){
-				item.appendChild(draggable);
-			}
-		})
-	})
+  item.addEventListener("dragend", () => {
+    item.classList.remove("dragging");
+    draggedItem = null;
+  });
+});
+
+// 1. Allow dragging inside the container
+container.addEventListener("dragover", (e) => {
+  e.preventDefault(); // Marks container as a valid drop zone
+});
+
+// 2. Handle drop inside the container boundary
+container.addEventListener("drop", (e) => {
+  e.preventDefault();
+
+  if (!draggedItem) return;
+
+  // Determine where the user dropped the item relative to existing items
+  const targetItem = e.target.closest(".item");
+
+  if (targetItem && targetItem !== draggedItem) {
+    // Insert the dragged item before the item it was dropped onto
+    container.insertBefore(draggedItem, targetItem);
+  } else if (!targetItem) {
+    container.appendChild(draggedItem);
+	  container.style.transition = "0.3s";
+  }
+});
+
+// 3. Prevent drop outside container (boundary check)
+document.addEventListener("dragover", (e) => {
+  e.preventDefault();
+});
+
+document.addEventListener("drop", (e) => {
+  e.preventDefault(); // Prevents default drop actions on the rest of the document
+});
 </script>
 
   </body>
